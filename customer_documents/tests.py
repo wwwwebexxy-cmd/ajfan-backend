@@ -58,6 +58,20 @@ class CustomerDocumentApiTests(TestCase):
         self.assertEqual(response.data["customer_name"], self.customer.name)
         self.assertEqual(set(response.data), {"id", "document_title", "expiry_date", "customer", "customer_name", "notes", "created_at", "updated_at"})
 
+    def test_admin_can_download_customer_document_as_pdf(self):
+        self.authenticate()
+        create_response = self.client.post(
+            "/api/customer-documents/", self.payload(), format="json"
+        )
+
+        response = self.client.get(
+            f"/api/customer-documents/{create_response.data['id']}/pdf/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
     def test_filters_support_expiry_range_and_customer(self):
         self.authenticate()
         self.client.post("/api/customer-documents/", self.payload(), format="json")

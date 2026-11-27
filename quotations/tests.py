@@ -87,6 +87,20 @@ class QuotationApiTests(TestCase):
         self.assertEqual(response.data["items"][0]["start_date"], date.today().isoformat())
         self.assertNotIn("vat", {key.lower() for key in response.data})
 
+    def test_admin_can_download_quotation_as_pdf(self):
+        self.authenticate()
+        create_response = self.client.post(
+            "/api/quotations/", self.payload(), format="json"
+        )
+
+        response = self.client.get(
+            f"/api/quotations/{create_response.data['id']}/pdf/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
     def test_item_end_dates_create_automatic_reminders(self):
         self.authenticate()
 
@@ -99,6 +113,11 @@ class QuotationApiTests(TestCase):
             {reminder.reminder_title for reminder in reminders},
             {"Quotation 001: Visa Service expiry", "Quotation 001: Typing Service expiry"},
         )
+        reminder_response = self.client.get("/api/reminders/")
+        source = next(item for item in reminder_response.data if item["reminder_title"].startswith("Quotation 001"))
+        self.assertEqual(source["source_document_type"], "quotation")
+        self.assertEqual(source["source_document_id"], response.data["id"])
+        self.assertEqual(source["source_pdf_path"], f"/api/quotations/{response.data['id']}/pdf/")
 
     def test_quotation_numbers_are_sequential(self):
         self.authenticate()

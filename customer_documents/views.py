@@ -1,8 +1,11 @@
+from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_date
 from rest_framework import generics
 from rest_framework.authentication import BasicAuthentication, SessionAuthentication
 from rest_framework.permissions import IsAdminUser
+from rest_framework.views import APIView
 
+from config.pdf_documents import build_customer_document_pdf, pdf_response
 from .models import CustomerDocument
 from .serializers import CustomerDocumentSerializer
 
@@ -35,3 +38,15 @@ class CustomerDocumentDetailView(AdminOnlyMixin, generics.RetrieveUpdateDestroyA
 
     def perform_destroy(self, instance):
         instance.soft_delete()
+
+
+class CustomerDocumentPdfView(AdminOnlyMixin, APIView):
+    def get(self, request, pk):
+        document = get_object_or_404(
+            CustomerDocument.objects.filter(is_deleted=False).select_related("customer"),
+            pk=pk,
+        )
+        return pdf_response(
+            build_customer_document_pdf(document),
+            f"customer-document-{document.document_title}.pdf",
+        )

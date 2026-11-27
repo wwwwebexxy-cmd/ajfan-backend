@@ -91,6 +91,20 @@ class GovernmentInvoiceApiTests(TestCase):
         self.assertEqual(response.data["items"][0]["line_total"], "250.00")
         self.assertNotIn("vat", response.data)
 
+    def test_admin_can_download_invoice_as_pdf(self):
+        self.authenticate()
+        create_response = self.client.post(
+            "/api/government-invoices/", self.payload(), format="json"
+        )
+
+        response = self.client.get(
+            f"/api/government-invoices/{create_response.data['id']}/pdf/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
     def test_invoice_item_end_dates_create_automatic_reminders(self):
         self.authenticate()
 
@@ -103,6 +117,11 @@ class GovernmentInvoiceApiTests(TestCase):
             {reminder.reminder_title for reminder in reminders},
             {"Govt. invoice 001: Government Service expiry", "Govt. invoice 001: Government Typing expiry"},
         )
+        reminder_response = self.client.get("/api/reminders/")
+        source = next(item for item in reminder_response.data if item["reminder_title"].startswith("Govt. invoice 001"))
+        self.assertEqual(source["source_document_type"], "government-invoice")
+        self.assertEqual(source["source_document_id"], response.data["id"])
+        self.assertEqual(source["source_pdf_path"], f"/api/government-invoices/{response.data['id']}/pdf/")
 
     def test_admin_can_create_sequential_zero_padded_numbers(self):
         self.authenticate()

@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 
+from customer_documents.models import CustomerDocument
 from customers.models import Customer
 
 from .models import Reminder
@@ -54,7 +55,24 @@ class ReminderApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.data["reminder_title"], "Trade License Renewal")
         self.assertEqual(response.data["customer_name"], self.customer.name)
-        self.assertEqual(set(response.data), {"id", "reminder_title", "due_date", "customer", "customer_name", "notes", "created_at", "updated_at"})
+        self.assertEqual(set(response.data), {"id", "reminder_title", "due_date", "customer", "customer_name", "notes", "source_document_type", "source_document_id", "source_pdf_path", "created_at", "updated_at"})
+
+    def test_automatic_reminder_exposes_source_document_pdf(self):
+        self.authenticate()
+        document = CustomerDocument.objects.create(
+            document_title="Trade License",
+            expiry_date=date.today() + timedelta(days=30),
+            customer=self.customer,
+            notes="Renewal note",
+        )
+
+        response = self.client.get("/api/reminders/")
+
+        self.assertEqual(response.status_code, 200)
+        reminder = next(item for item in response.data if item["id"] == document.reminder.id)
+        self.assertEqual(reminder["source_document_type"], "customer-document")
+        self.assertEqual(reminder["source_document_id"], document.id)
+        self.assertEqual(reminder["source_pdf_path"], f"/api/customer-documents/{document.id}/pdf/")
 
     def test_filters_support_due_range_and_customer(self):
         self.authenticate()

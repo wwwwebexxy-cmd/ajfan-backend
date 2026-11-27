@@ -109,6 +109,20 @@ class SalesInvoiceApiTests(TestCase):
         invoice = SalesInvoice.objects.get()
         self.assertEqual(invoice.invoice_number, "001")
 
+    def test_admin_can_download_invoice_as_pdf(self):
+        self.authenticate()
+        create_response = self.client.post(
+            "/api/sales-invoices/", self.payload(), format="json"
+        )
+
+        response = self.client.get(
+            f"/api/sales-invoices/{create_response.data['id']}/pdf/"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
     def test_invoice_item_expiry_dates_create_automatic_reminders(self):
         self.authenticate()
 
@@ -121,6 +135,11 @@ class SalesInvoiceApiTests(TestCase):
             {reminder.reminder_title for reminder in reminders},
             {"Sales invoice 001: Visa Service expiry", "Sales invoice 001: Typing Service expiry"},
         )
+        reminder_response = self.client.get("/api/reminders/")
+        source = next(item for item in reminder_response.data if item["reminder_title"].startswith("Sales invoice 001"))
+        self.assertEqual(source["source_document_type"], "sales-invoice")
+        self.assertEqual(source["source_document_id"], response.data["id"])
+        self.assertEqual(source["source_pdf_path"], f"/api/sales-invoices/{response.data['id']}/pdf/")
 
     def test_admin_can_update_invoice_items_and_amounts(self):
         self.authenticate()

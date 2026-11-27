@@ -1,9 +1,12 @@
+from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 from django.db.models import Q
 from rest_framework import generics
 from rest_framework.authentication import BasicAuthentication, SessionAuthentication
 from rest_framework.permissions import IsAdminUser
+from rest_framework.views import APIView
 
+from config.pdf_documents import build_government_invoice_pdf, pdf_response
 from .models import GovernmentInvoice
 from .serializers import GovernmentInvoiceSerializer, GovernmentStaffSerializer
 
@@ -49,3 +52,17 @@ class GovernmentInvoiceDetailView(AdminOnlyMixin, generics.RetrieveUpdateDestroy
 
     def perform_destroy(self, instance):
         instance.soft_delete()
+
+
+class GovernmentInvoicePdfView(AdminOnlyMixin, APIView):
+    def get(self, request, pk):
+        invoice = get_object_or_404(
+            GovernmentInvoice.objects.filter(is_deleted=False)
+            .select_related("customer")
+            .prefetch_related("items__service"),
+            pk=pk,
+        )
+        return pdf_response(
+            build_government_invoice_pdf(invoice),
+            f"government-invoice-{invoice.invoice_number}.pdf",
+        )
