@@ -65,13 +65,25 @@ class CustomerApiTests(TestCase):
         self.assertEqual(customer.trn, payload["trn"])
         self.assertEqual(response.data["email"], payload["email"])
 
-    def test_customer_create_requires_name_email_and_phone(self):
+    def test_customer_create_requires_name_and_phone_only(self):
         self.authenticate()
 
         response = self.client.post("/api/customers/", {}, format="json")
 
         self.assertEqual(response.status_code, 400)
-        self.assertCountEqual(response.data.keys(), ["name", "email", "phone"])
+        self.assertCountEqual(response.data.keys(), ["name", "phone"])
+
+    def test_customer_can_be_created_without_email(self):
+        self.authenticate()
+
+        response = self.client.post(
+            "/api/customers/",
+            {"name": "No Email Customer", "phone": "0500000000"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["email"], "")
 
     def test_authenticated_customer_list_is_newest_first_and_minimal(self):
         self.authenticate()
