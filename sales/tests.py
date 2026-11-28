@@ -1,6 +1,8 @@
+from io import BytesIO
 from datetime import date, timedelta
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from pypdf import PdfReader
 from rest_framework.test import APIClient
 
 from customers.models import Customer
@@ -123,6 +125,34 @@ class SalesInvoiceApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertTrue(response.content.startswith(b"%PDF"))
+
+    def test_sales_invoice_pdf_contains_reference_layout_sections(self):
+        self.authenticate()
+        create_response = self.client.post(
+            "/api/sales-invoices/", self.payload(), format="json"
+        )
+
+        response = self.client.get(
+            f"/api/sales-invoices/{create_response.data['id']}/pdf/",
+            HTTP_ACCEPT="application/pdf",
+        )
+
+        page = PdfReader(BytesIO(response.content)).pages[0]
+        text = page.extract_text() or ""
+
+        self.assertEqual(float(page.mediabox.width), 612.0)
+        self.assertEqual(float(page.mediabox.height), 792.0)
+        for section in (
+            "AJFAN TYPING STUDIO LLC SPC",
+            "CUSTOMER",
+            "INVOICE DETAILS",
+            "Invoice Customer",
+            "Receiver Details",
+            "Customer Bank Details",
+            "Company Bank Details",
+            "Balance Amount",
+        ):
+            self.assertIn(section, text)
 
     def test_invoice_item_expiry_dates_create_automatic_reminders(self):
         self.authenticate()
