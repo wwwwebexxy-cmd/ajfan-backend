@@ -5,7 +5,7 @@ from rest_framework.authentication import BasicAuthentication, SessionAuthentica
 from rest_framework.permissions import IsAdminUser
 from rest_framework.views import APIView
 
-from config.pdf_documents import build_customer_document_pdf, pdf_response
+from config.pdf_documents import PDFRenderer, build_customer_document_pdf, pdf_response
 from .models import CustomerDocument
 from .serializers import CustomerDocumentSerializer
 
@@ -41,6 +41,8 @@ class CustomerDocumentDetailView(AdminOnlyMixin, generics.RetrieveUpdateDestroyA
 
 
 class CustomerDocumentPdfView(AdminOnlyMixin, APIView):
+    renderer_classes = (PDFRenderer,)
+
     def get(self, request, pk):
         document = get_object_or_404(
             CustomerDocument.objects.filter(is_deleted=False).select_related("customer"),

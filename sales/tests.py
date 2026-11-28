@@ -116,7 +116,8 @@ class SalesInvoiceApiTests(TestCase):
         )
 
         response = self.client.get(
-            f"/api/sales-invoices/{create_response.data['id']}/pdf/"
+            f"/api/sales-invoices/{create_response.data['id']}/pdf/",
+            HTTP_ACCEPT="application/pdf",
         )
 
         self.assertEqual(response.status_code, 200)

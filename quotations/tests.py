@@ -94,7 +94,8 @@ class QuotationApiTests(TestCase):
         )
 
         response = self.client.get(
-            f"/api/quotations/{create_response.data['id']}/pdf/"
+            f"/api/quotations/{create_response.data['id']}/pdf/",
+            HTTP_ACCEPT="application/pdf",
         )
 
         self.assertEqual(response.status_code, 200)

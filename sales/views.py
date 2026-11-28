@@ -6,7 +6,7 @@ from rest_framework.authentication import BasicAuthentication, SessionAuthentica
 from rest_framework.permissions import IsAdminUser
 from rest_framework.views import APIView
 
-from config.pdf_documents import build_sales_invoice_pdf, pdf_response
+from config.pdf_documents import PDFRenderer, build_sales_invoice_pdf, pdf_response
 from .models import SalesInvoice
 from .serializers import SalesInvoiceSerializer, StaffSerializer
 
@@ -55,6 +55,8 @@ class SalesInvoiceDetailView(AdminOnlyMixin, generics.RetrieveUpdateDestroyAPIVi
 
 
 class SalesInvoicePdfView(AdminOnlyMixin, APIView):
+    renderer_classes = (PDFRenderer,)
+
     def get(self, request, pk):
         invoice = get_object_or_404(
             SalesInvoice.objects.filter(is_deleted=False)

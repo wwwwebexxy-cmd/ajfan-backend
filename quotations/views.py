@@ -5,7 +5,7 @@ from rest_framework.authentication import BasicAuthentication, SessionAuthentica
 from rest_framework.permissions import IsAdminUser
 from rest_framework.views import APIView
 
-from config.pdf_documents import build_quotation_pdf, pdf_response
+from config.pdf_documents import PDFRenderer, build_quotation_pdf, pdf_response
 from .models import Quotation
 from .serializers import QuotationSerializer
 
@@ -46,6 +46,8 @@ class QuotationDetailView(AdminOnlyMixin, generics.RetrieveUpdateDestroyAPIView)
 
 
 class QuotationPdfView(AdminOnlyMixin, APIView):
+    renderer_classes = (PDFRenderer,)
+
     def get(self, request, pk):
         quotation = get_object_or_404(
             Quotation.objects.filter(is_deleted=False)

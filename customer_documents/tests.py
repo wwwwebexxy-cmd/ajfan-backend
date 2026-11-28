@@ -65,7 +65,8 @@ class CustomerDocumentApiTests(TestCase):
         )
 
         response = self.client.get(
-            f"/api/customer-documents/{create_response.data['id']}/pdf/"
+            f"/api/customer-documents/{create_response.data['id']}/pdf/",
+            HTTP_ACCEPT="application/pdf",
         )
 
         self.assertEqual(response.status_code, 200)

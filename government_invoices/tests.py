@@ -98,7 +98,8 @@ class GovernmentInvoiceApiTests(TestCase):
         )
 
         response = self.client.get(
-            f"/api/government-invoices/{create_response.data['id']}/pdf/"
+            f"/api/government-invoices/{create_response.data['id']}/pdf/",
+            HTTP_ACCEPT="application/pdf",
         )
 
         self.assertEqual(response.status_code, 200)
