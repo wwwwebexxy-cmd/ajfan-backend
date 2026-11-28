@@ -126,6 +126,7 @@ _COMPANY_NAME = "AJFAN TYPING STUDIO LLC SPC"
 _COMPANY_ADDRESS = "Al Galah St, Al Nahyan E20, Muroor Road, Abu Dhabi"
 _COMPANY_EMAIL = "ajfantyping@gmail.com"
 _COMPANY_PHONE = "Mob : 02 6676 588  |  Tel : 052 9812 786"
+_INVOICE_QR_URL = "https://www.ajfantyping.com/"
 _COMPANY_BANK = {
     "Bank Name": "Al Maryah Community Bank LLC",
     "Account Name": "AJFAN TYPING AND STUDIO - L.L.C - S.P.C",
@@ -148,11 +149,7 @@ def _reference_image(name, width, height):
 
 
 def _invoice_qr(invoice, size=38):
-    value = (
-        f"AJFAN {_COMPANY_NAME} | Invoice {invoice.invoice_number} | "
-        f"Customer: {invoice.customer.name} | Total: AED {_plain_money(invoice.total_amount)}"
-    )
-    widget = QrCodeWidget(value)
+    widget = QrCodeWidget(_INVOICE_QR_URL)
     x1, y1, x2, y2 = widget.getBounds()
     width = x2 - x1
     height = y2 - y1

@@ -1,10 +1,13 @@
 from io import BytesIO
 from datetime import date, timedelta
+from unittest.mock import patch
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from pypdf import PdfReader
+from reportlab.graphics.barcode.qr import QrCodeWidget as ReportLabQrCodeWidget
 from rest_framework.test import APIClient
 
+from config.pdf_documents import _INVOICE_QR_URL, _invoice_qr
 from customers.models import Customer
 from reminders.models import Reminder
 from services.models import Service
@@ -153,6 +156,16 @@ class SalesInvoiceApiTests(TestCase):
             "Balance Amount",
         ):
             self.assertIn(section, text)
+
+    def test_invoice_details_qr_uses_ajfan_typing_domain(self):
+        with patch(
+            "config.pdf_documents.QrCodeWidget",
+            wraps=ReportLabQrCodeWidget,
+        ) as qr_widget:
+            _invoice_qr(None)
+
+        qr_widget.assert_called_once_with(_INVOICE_QR_URL)
+        self.assertEqual(_INVOICE_QR_URL, "https://www.ajfantyping.com/")
 
     def test_invoice_item_expiry_dates_create_automatic_reminders(self):
         self.authenticate()
