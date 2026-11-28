@@ -156,6 +156,11 @@ class SalesInvoiceApiTests(TestCase):
             "Balance Amount",
         ):
             self.assertIn(section, text)
+        self.assertNotIn("Sub fee", text)
+        self.assertNotIn(
+            (date.today() + timedelta(days=30)).strftime("%d-%m-%Y"),
+            text,
+        )
 
     def test_invoice_details_qr_uses_ajfan_typing_domain(self):
         with patch(

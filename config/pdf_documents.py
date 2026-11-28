@@ -485,7 +485,7 @@ def build_sales_invoice_pdf(invoice):
             [Paragraph(f"Email : {_COMPANY_EMAIL}", styles["company_body"])],
             [Paragraph(_COMPANY_PHONE, styles["company_body"])],
         ],
-        colWidths=[330],
+        colWidths=[324],
         hAlign="CENTER",
     )
     company_details.setStyle(
@@ -515,7 +515,7 @@ def build_sales_invoice_pdf(invoice):
                 ),
             ]
         ],
-        colWidths=[112, 330, 70],
+        colWidths=[110, 324, 70],
         rowHeights=[74],
         hAlign="LEFT",
     )
@@ -550,7 +550,7 @@ def build_sales_invoice_pdf(invoice):
             [_reference_text("Address", styles["box_label"]), _reference_text(f": {address}", styles["box_value"])],
             [_reference_text("TRN", styles["box_label"]), _reference_text(f": {customer.trn}", styles["box_value"])],
         ],
-        [68, 174],
+        [68, 184],
         row_heights=[18, 15, 15, 15, 15],
         spans=(((0, 0), (1, 0)),),
     )
@@ -566,7 +566,7 @@ def build_sales_invoice_pdf(invoice):
         row_heights=[18, 15, 15, 15, 15],
         spans=(((0, 0), (2, 0)), ((2, 1), (2, 4))),
     )
-    details = Table([[customer_box, invoice_box]], colWidths=[254, 250], hAlign="LEFT")
+    details = Table([[customer_box, invoice_box]], colWidths=[252, 252], hAlign="LEFT")
     details.setStyle(
         TableStyle(
             [
@@ -593,10 +593,6 @@ def build_sales_invoice_pdf(invoice):
         description = f"<b>{escape(item.service.name.upper())}</b>"
         if item.description:
             description += f"<br/>{escape(item.description)}"
-        description += (
-            f"<br/><font size=6>Sub fee: AED {_plain_money(item.sub_fee)}"
-            f" | {_reference_date(item.start_date)} - {_reference_date(item.expiry_date)}</font>"
-        )
         item_rows.append(
             [
                 Paragraph(str(index), styles["item_center"]),
@@ -609,7 +605,7 @@ def build_sales_invoice_pdf(invoice):
         )
     items_table = Table(
         item_rows,
-        colWidths=[70, 114, 112, 48, 100, 70],
+        colWidths=[68, 112, 110, 46, 98, 70],
         repeatRows=1,
         hAlign="LEFT",
     )
