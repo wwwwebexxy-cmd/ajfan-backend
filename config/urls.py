@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/quotations/", include("quotations.urls")),
     path("api/customer-documents/", include("customer_documents.urls")),
     path("api/reminders/", include("reminders.urls")),
+    path("api/reports/", include("reports.urls")),
 ]
 
 if settings.DEBUG:
