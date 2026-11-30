@@ -46,7 +46,7 @@ class GovernmentInvoiceItemSerializer(serializers.ModelSerializer):
             "end_date",
             "line_total",
         )
-        read_only_fields = ("id", "service_name", "line_total")
+        read_only_fields = ("id", "service_name", "start_date", "line_total")
 
     def validate_service(self, value):
         if value.is_deleted:
@@ -60,10 +60,6 @@ class GovernmentInvoiceItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"government_fee": "Government fee cannot be negative."})
         if attrs.get("service_fee", 0) < 0:
             raise serializers.ValidationError({"service_fee": "Service fee cannot be negative."})
-        start_date = attrs.get("start_date")
-        end_date = attrs.get("end_date")
-        if start_date and end_date and end_date < start_date:
-            raise serializers.ValidationError({"end_date": "End date cannot be before the start date."})
         return attrs
 
 
@@ -124,6 +120,17 @@ class GovernmentInvoiceSerializer(serializers.ModelSerializer):
         items = attrs.get("items")
         if items is not None and not items:
             raise serializers.ValidationError({"items": "Add at least one service."})
+        invoice_date = attrs.get("invoice_date") or getattr(self.instance, "invoice_date", None)
+        if items is not None and invoice_date:
+            for index, item in enumerate(items):
+                if item.get("end_date") and item["end_date"] < invoice_date:
+                    raise serializers.ValidationError(
+                        {"items": f"End date cannot be before the invoice date for line {index + 1}."}
+                    )
+        elif self.instance and invoice_date and self.instance.items.filter(end_date__lt=invoice_date).exists():
+            raise serializers.ValidationError(
+                {"invoice_date": "Invoice date cannot be after an existing end date."}
+            )
         if attrs.get("paid_by_staff") and not attrs.get("staff"):
             raise serializers.ValidationError({"staff": "Select a staff member when paid by staff is enabled."})
         return attrs
@@ -150,6 +157,7 @@ class GovernmentInvoiceSerializer(serializers.ModelSerializer):
 
     def _create_items(self, invoice, items_data):
         for item_data in items_data:
+            item_data["start_date"] = invoice.invoice_date
             GovernmentInvoiceItem.objects.create(invoice=invoice, **item_data)
 
     @transaction.atomic
@@ -173,5 +181,7 @@ class GovernmentInvoiceSerializer(serializers.ModelSerializer):
         if items_data is not None:
             instance.items.all().delete()
             self._create_items(instance, items_data)
+        else:
+            instance.items.update(start_date=instance.invoice_date)
         self._validate_and_recalculate(instance)
         return instance

@@ -127,6 +127,19 @@ class GovernmentInvoiceApiTests(TestCase):
         self.assertEqual(source["source_document_id"], response.data["id"])
         self.assertEqual(source["source_pdf_path"], f"/api/government-invoices/{response.data['id']}/pdf/")
 
+    def test_item_start_dates_follow_invoice_date(self):
+        self.authenticate()
+        payload = self.payload()
+        payload["items"][0]["start_date"] = (date.today() - timedelta(days=30)).isoformat()
+
+        response = self.client.post("/api/government-invoices/", payload, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            {item["start_date"] for item in response.data["items"]},
+            {response.data["invoice_date"]},
+        )
+
     def test_admin_can_create_sequential_zero_padded_numbers(self):
         self.authenticate()
 

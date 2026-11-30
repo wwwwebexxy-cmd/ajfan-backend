@@ -24,7 +24,7 @@ class QuotationItemSerializer(serializers.ModelSerializer):
             "end_date",
             "line_total",
         )
-        read_only_fields = ("id", "service_name", "line_total")
+        read_only_fields = ("id", "service_name", "start_date", "line_total")
 
     def validate_service(self, value):
         if value.is_deleted:
@@ -38,10 +38,6 @@ class QuotationItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"government_fee": "Government fee cannot be negative."})
         if attrs.get("service_fee", 0) < 0:
             raise serializers.ValidationError({"service_fee": "Service fee cannot be negative."})
-        start_date = attrs.get("start_date")
-        end_date = attrs.get("end_date")
-        if start_date and end_date and end_date < start_date:
-            raise serializers.ValidationError({"end_date": "End date cannot be before the start date."})
         return attrs
 
 
@@ -83,8 +79,20 @@ class QuotationSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs.get("discount_amount", 0) < 0:
             raise serializers.ValidationError({"discount_amount": "Discount amount cannot be negative."})
-        if attrs.get("items") is not None and not attrs["items"]:
+        items = attrs.get("items")
+        if items is not None and not items:
             raise serializers.ValidationError({"items": "Add at least one service."})
+        quotation_date = attrs.get("quotation_date") or getattr(self.instance, "quotation_date", None)
+        if items is not None and quotation_date:
+            for index, item in enumerate(items):
+                if item.get("end_date") and item["end_date"] < quotation_date:
+                    raise serializers.ValidationError(
+                        {"items": f"End date cannot be before the quotation date for line {index + 1}."}
+                    )
+        elif self.instance and quotation_date and self.instance.items.filter(end_date__lt=quotation_date).exists():
+            raise serializers.ValidationError(
+                {"quotation_date": "Quotation date cannot be after an existing end date."}
+            )
         return attrs
 
     def get_quotation_number(self, obj):
@@ -98,6 +106,7 @@ class QuotationSerializer(serializers.ModelSerializer):
 
     def _create_items(self, quotation, items_data):
         for item_data in items_data:
+            item_data["start_date"] = quotation.quotation_date
             QuotationItem.objects.create(quotation=quotation, **item_data)
 
     @transaction.atomic
@@ -121,5 +130,7 @@ class QuotationSerializer(serializers.ModelSerializer):
         if items_data is not None:
             instance.items.all().delete()
             self._create_items(instance, items_data)
+        else:
+            instance.items.update(start_date=instance.quotation_date)
         self._validate_and_recalculate(instance)
         return instance

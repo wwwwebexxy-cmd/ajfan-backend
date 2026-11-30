@@ -123,6 +123,19 @@ class QuotationApiTests(TestCase):
         self.assertEqual(source["source_document_id"], response.data["id"])
         self.assertEqual(source["source_pdf_path"], f"/api/quotations/{response.data['id']}/pdf/")
 
+    def test_item_start_dates_follow_quotation_date(self):
+        self.authenticate()
+        payload = self.payload()
+        payload["items"][0]["start_date"] = (date.today() - timedelta(days=30)).isoformat()
+
+        response = self.client.post("/api/quotations/", payload, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            {item["start_date"] for item in response.data["items"]},
+            {response.data["quotation_date"]},
+        )
+
     def test_quotation_numbers_are_sequential(self):
         self.authenticate()
 
