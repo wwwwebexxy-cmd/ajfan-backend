@@ -20,6 +20,10 @@ class Service(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def total_fee(self):
+        return self.service_charge + self.government_fee
+
     def soft_delete(self):
         if self.is_deleted:
             return
