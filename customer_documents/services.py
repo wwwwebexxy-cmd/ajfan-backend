@@ -1,6 +1,6 @@
 from django.utils import timezone
 
-from reminders.services import calculate_reminder_due_date
+from reminders.services import calculate_reminder_date
 
 
 def sync_document_reminder(document):
@@ -10,7 +10,8 @@ def sync_document_reminder(document):
         source_document=document,
         defaults={
             "reminder_title": f"Document expiry: {document.document_title}",
-            "due_date": calculate_reminder_due_date(document.expiry_date),
+            "due_date": document.expiry_date,
+            "reminder_date": calculate_reminder_date(document.expiry_date),
             "customer": document.customer,
             "notes": document.notes or f"Follow up 10 days before {document.document_title} expires.",
             "is_deleted": False,

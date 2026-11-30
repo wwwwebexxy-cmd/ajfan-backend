@@ -6,8 +6,13 @@ from django.utils import timezone
 from .models import Reminder
 
 
+def calculate_reminder_date(expiry_date):
+    return expiry_date - timedelta(days=10)
+
+
 def calculate_reminder_due_date(expiry_date):
-    return max(expiry_date - timedelta(days=10), timezone.localdate())
+    """Backward-compatible name for the internal reminder trigger date."""
+    return calculate_reminder_date(expiry_date)
 
 
 def sync_source_reminder(source, *, reminder_title, expiry_date, customer, notes):
@@ -17,7 +22,8 @@ def sync_source_reminder(source, *, reminder_title, expiry_date, customer, notes
         source_object_id=source.pk,
         defaults={
             "reminder_title": reminder_title,
-            "due_date": calculate_reminder_due_date(expiry_date),
+            "due_date": expiry_date,
+            "reminder_date": calculate_reminder_date(expiry_date),
             "customer": customer,
             "notes": notes,
             "is_deleted": False,

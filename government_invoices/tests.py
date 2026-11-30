@@ -118,6 +118,9 @@ class GovernmentInvoiceApiTests(TestCase):
             {reminder.reminder_title for reminder in reminders},
             {"Govt. invoice 001: Government Service expiry", "Govt. invoice 001: Government Typing expiry"},
         )
+        reminders_by_title = {reminder.reminder_title: reminder for reminder in reminders}
+        self.assertEqual(reminders_by_title["Govt. invoice 001: Government Service expiry"].due_date, date.today() + timedelta(days=30))
+        self.assertEqual(reminders_by_title["Govt. invoice 001: Government Typing expiry"].due_date, date.today() + timedelta(days=10))
         reminder_response = self.client.get("/api/reminders/")
         source = next(item for item in reminder_response.data if item["reminder_title"].startswith("Govt. invoice 001"))
         self.assertEqual(source["source_document_type"], "government-invoice")

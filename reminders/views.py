@@ -1,4 +1,6 @@
+from django.db.models import Q
 from django.utils.dateparse import parse_date
+from django.utils import timezone
 from rest_framework import generics
 from rest_framework.authentication import BasicAuthentication, SessionAuthentication
 from rest_framework.permissions import IsAdminUser
@@ -16,7 +18,10 @@ class ReminderListCreateView(AdminOnlyMixin, generics.ListCreateAPIView):
     serializer_class = ReminderSerializer
 
     def get_queryset(self):
-        queryset = Reminder.objects.filter(is_deleted=False).select_related("customer")
+        queryset = Reminder.objects.filter(is_deleted=False).filter(
+            Q(source_document_id__isnull=True, source_content_type_id__isnull=True)
+            | Q(reminder_date__lte=timezone.localdate())
+        ).select_related("customer")
         due_from = parse_date(self.request.query_params.get("due_from", ""))
         due_to = parse_date(self.request.query_params.get("due_to", ""))
         customer = self.request.query_params.get("customer", "").strip()

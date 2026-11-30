@@ -116,7 +116,8 @@ class CustomerDocumentApiTests(TestCase):
         self.assertEqual(response.status_code, 201)
         document = CustomerDocument.objects.get(pk=response.data["id"])
         reminder = Reminder.objects.get(source_document=document)
-        self.assertEqual(reminder.due_date, document.expiry_date - timedelta(days=10))
+        self.assertEqual(reminder.due_date, document.expiry_date)
+        self.assertEqual(reminder.reminder_date, document.expiry_date - timedelta(days=10))
         self.assertEqual(reminder.reminder_title, "Document expiry: Trade License")
 
     def test_document_expiring_within_ten_days_reminds_immediately(self):
@@ -129,7 +130,8 @@ class CustomerDocumentApiTests(TestCase):
 
         self.assertEqual(response.status_code, 201)
         reminder = Reminder.objects.get(source_document_id=response.data["id"])
-        self.assertEqual(reminder.due_date, today)
+        self.assertEqual(reminder.due_date, today + timedelta(days=5))
+        self.assertEqual(reminder.reminder_date, today - timedelta(days=5))
 
     def test_document_expiry_update_syncs_the_same_reminder(self):
         self.authenticate()
@@ -147,7 +149,8 @@ class CustomerDocumentApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         reminder = Reminder.objects.get(source_document_id=document_id)
         self.assertEqual(reminder.id, original_reminder.id)
-        self.assertEqual(reminder.due_date, new_expiry - timedelta(days=10))
+        self.assertEqual(reminder.due_date, new_expiry)
+        self.assertEqual(reminder.reminder_date, new_expiry - timedelta(days=10))
 
     def test_deleting_document_deactivates_its_automatic_reminder(self):
         self.authenticate()

@@ -61,7 +61,7 @@ class ReminderApiTests(TestCase):
         self.authenticate()
         document = CustomerDocument.objects.create(
             document_title="Trade License",
-            expiry_date=date.today() + timedelta(days=30),
+            expiry_date=date.today() + timedelta(days=5),
             customer=self.customer,
             notes="Renewal note",
         )
@@ -70,9 +70,23 @@ class ReminderApiTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         reminder = next(item for item in response.data if item["id"] == document.reminder.id)
+        self.assertEqual(reminder["due_date"], document.expiry_date.isoformat())
         self.assertEqual(reminder["source_document_type"], "customer-document")
         self.assertEqual(reminder["source_document_id"], document.id)
         self.assertEqual(reminder["source_pdf_path"], f"/api/customer-documents/{document.id}/pdf/")
+
+    def test_future_automatic_reminder_is_hidden_until_ten_day_window(self):
+        self.authenticate()
+        document = CustomerDocument.objects.create(
+            document_title="Future Trade License",
+            expiry_date=date.today() + timedelta(days=30),
+            customer=self.customer,
+        )
+
+        response = self.client.get("/api/reminders/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn(document.reminder.id, {item["id"] for item in response.data})
 
     def test_filters_support_due_range_and_customer(self):
         self.authenticate()

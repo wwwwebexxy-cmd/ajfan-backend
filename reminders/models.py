@@ -9,6 +9,7 @@ from customers.models import Customer
 class Reminder(models.Model):
     reminder_title = models.CharField(max_length=180)
     due_date = models.DateField()
+    reminder_date = models.DateField(null=True, blank=True, editable=False)
     customer = models.ForeignKey(
         Customer,
         on_delete=models.PROTECT,
@@ -47,6 +48,14 @@ class Reminder(models.Model):
 
     def __str__(self):
         return f"{self.reminder_title} - {self.customer.name}"
+
+    def save(self, *args, **kwargs):
+        if self.source_document_id or self.source_content_type_id:
+            if self.reminder_date is None:
+                self.reminder_date = self.due_date
+        else:
+            self.reminder_date = self.due_date
+        super().save(*args, **kwargs)
 
     def soft_delete(self):
         if self.is_deleted:
