@@ -123,6 +123,18 @@ class QuotationApiTests(TestCase):
         self.assertEqual(source["source_document_id"], response.data["id"])
         self.assertEqual(source["source_pdf_path"], f"/api/quotations/{response.data['id']}/pdf/")
 
+    def test_admin_can_create_quotation_without_end_dates(self):
+        self.authenticate()
+        payload = self.payload()
+        for item in payload["items"]:
+            item.pop("end_date")
+
+        response = self.client.post("/api/quotations/", payload, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertTrue(all(item["end_date"] is None for item in response.data["items"]))
+        self.assertFalse(Reminder.objects.filter(customer=self.customer, is_deleted=False).exists())
+
     def test_item_start_dates_follow_quotation_date(self):
         self.authenticate()
         payload = self.payload()

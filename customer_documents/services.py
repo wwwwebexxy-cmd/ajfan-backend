@@ -6,6 +6,10 @@ from reminders.services import calculate_reminder_date
 def sync_document_reminder(document):
     from reminders.models import Reminder
 
+    if document.expiry_date is None:
+        deactivate_document_reminder(document)
+        return None
+
     Reminder.objects.update_or_create(
         source_document=document,
         defaults={

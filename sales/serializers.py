@@ -27,6 +27,7 @@ class StaffSerializer(serializers.ModelSerializer):
 
 class SalesInvoiceItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source="service.name", read_only=True)
+    expiry_date = serializers.DateField(required=False, allow_null=True)
 
     class Meta:
         model = SalesInvoiceItem

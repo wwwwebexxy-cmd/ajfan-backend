@@ -107,7 +107,7 @@ class SalesInvoiceItem(models.Model):
     service_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     quantity = models.PositiveIntegerField(default=1)
     start_date = models.DateField()
-    expiry_date = models.DateField()
+    expiry_date = models.DateField(null=True, blank=True)
     line_total = models.DecimalField(
         max_digits=12,
         decimal_places=2,

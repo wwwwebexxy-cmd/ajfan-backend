@@ -16,6 +16,10 @@ def calculate_reminder_due_date(expiry_date):
 
 
 def sync_source_reminder(source, *, reminder_title, expiry_date, customer, notes):
+    if expiry_date is None:
+        deactivate_source_reminder(source)
+        return None
+
     content_type = ContentType.objects.get_for_model(source, for_concrete_model=False)
     return Reminder.objects.update_or_create(
         source_content_type=content_type,

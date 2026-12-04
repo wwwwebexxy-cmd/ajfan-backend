@@ -9,6 +9,7 @@ from .models import Quotation, QuotationItem, QuotationNumberSequence
 
 class QuotationItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source="service.name", read_only=True)
+    end_date = serializers.DateField(required=False, allow_null=True)
 
     class Meta:
         model = QuotationItem

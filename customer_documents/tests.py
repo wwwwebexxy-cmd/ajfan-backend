@@ -120,6 +120,17 @@ class CustomerDocumentApiTests(TestCase):
         self.assertEqual(reminder.reminder_date, document.expiry_date - timedelta(days=10))
         self.assertEqual(reminder.reminder_title, "Document expiry: Trade License")
 
+    def test_admin_can_create_document_without_expiry_date(self):
+        self.authenticate()
+        payload = self.payload()
+        payload.pop("expiry_date")
+
+        response = self.client.post("/api/customer-documents/", payload, format="json")
+
+        self.assertEqual(response.status_code, 201)
+        self.assertIsNone(response.data["expiry_date"])
+        self.assertFalse(Reminder.objects.filter(source_document_id=response.data["id"], is_deleted=False).exists())
+
     def test_document_expiring_within_ten_days_reminds_immediately(self):
         self.authenticate()
         today = timezone.localdate()

@@ -7,6 +7,7 @@ from .models import CustomerDocument
 
 class CustomerDocumentSerializer(serializers.ModelSerializer):
     customer_name = serializers.CharField(source="customer.name", read_only=True)
+    expiry_date = serializers.DateField(required=False, allow_null=True)
     customer = serializers.PrimaryKeyRelatedField(
         queryset=Customer.objects.filter(is_deleted=False),
     )

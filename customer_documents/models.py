@@ -6,7 +6,7 @@ from customers.models import Customer
 
 class CustomerDocument(models.Model):
     document_title = models.CharField(max_length=180)
-    expiry_date = models.DateField()
+    expiry_date = models.DateField(null=True, blank=True)
     customer = models.ForeignKey(
         Customer,
         on_delete=models.PROTECT,
