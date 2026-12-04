@@ -113,6 +113,22 @@ class ReportsApiTests(TestCase):
         self.assertEqual(response.data["balance_amount"], "150.00")
         self.assertEqual(response.data["entries"][0]["document_type"], "sales")
 
+    def test_discount_reduces_reported_service_profit(self):
+        self.authenticate()
+        today = date.today()
+        invoice = self.create_sales_invoice(today, "200.00", "50.00", 1)
+        invoice.discount_amount = Decimal("10.00")
+        invoice.save(update_fields=("discount_amount", "updated_at"))
+        invoice.recalculate_totals()
+        invoice.received_amount = Decimal("50.00")
+        invoice.recalculate_totals()
+
+        response = self.client.get(f"/api/reports/daily/?date={today.isoformat()}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["profit_amount"], "15.00")
+        self.assertEqual(response.data["entries"][0]["profit_amount"], "15.00")
+
     def test_reports_reject_invalid_dates_and_require_admin(self):
         anonymous_response = self.client.get("/api/reports/daily/?date=not-a-date")
         self.assertEqual(anonymous_response.status_code, 401)

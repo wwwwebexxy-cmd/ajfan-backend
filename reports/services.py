@@ -40,6 +40,10 @@ def _profit_sum(queryset):
     )["total"] or ZERO
 
 
+def _net_profit(queryset):
+    return _profit_sum(queryset) - _sum(queryset, "discount_amount")
+
+
 def _grouped_profit(item_model, start_date, end_date):
     return {
         row["invoice__invoice_date"]: row["profit_amount"] or ZERO
@@ -60,7 +64,7 @@ def _summary(queryset):
         "discount_amount": money(_sum(queryset, "discount_amount")),
         "received_amount": money(_sum(queryset, "received_amount")),
         "balance_amount": money(_sum(queryset, "balance_amount")),
-        "profit_amount": money(_profit_sum(queryset)),
+        "profit_amount": money(_net_profit(queryset)),
     }
 
 
@@ -78,6 +82,7 @@ def _invoice_row(invoice, document_type, label):
         "balance_amount": money(invoice.balance_amount),
         "profit_amount": money(
             sum((item.service_profit * item.quantity for item in invoice.items.all()), ZERO)
+            - invoice.discount_amount
         ),
         "payment_mode": invoice.payment_mode,
     }
@@ -174,6 +179,7 @@ def get_report_overview(today, days=7):
             ).values("invoice_date").annotate(
                 invoice_count=Count("id"),
                 invoice_amount=Sum("total_amount"),
+                discount_amount=Sum("discount_amount"),
                 received_amount=Sum("received_amount"),
             )
         }
@@ -193,10 +199,11 @@ def get_report_overview(today, days=7):
         report_date = start_date + timedelta(days=offset)
         sales = grouped[SalesInvoice].get(report_date, {})
         government = grouped[GovernmentInvoice].get(report_date, {})
+        discount_amount = (sales.get("discount_amount") or ZERO) + (government.get("discount_amount") or ZERO)
         profit_amount = grouped_profit[SalesInvoice].get(report_date, ZERO) + grouped_profit[GovernmentInvoice].get(
             report_date,
             ZERO,
-        )
+        ) - discount_amount
         invoice_count = (sales.get("invoice_count") or 0) + (government.get("invoice_count") or 0)
         invoice_amount = (sales.get("invoice_amount") or ZERO) + (government.get("invoice_amount") or ZERO)
         received_amount = (sales.get("received_amount") or ZERO) + (government.get("received_amount") or ZERO)
@@ -225,7 +232,7 @@ def get_report_overview(today, days=7):
     current_month_start = today.replace(day=1)
     monthly_profit_amount = sum(
         (
-            _profit_sum(
+            _net_profit(
                 model.objects.filter(
                     is_deleted=False,
                     invoice_date__gte=current_month_start,
@@ -289,10 +296,11 @@ def get_monthly_profit_report(month_date):
         report_date = month_start + timedelta(days=offset)
         sales = grouped[SalesInvoice].get(report_date, {})
         government = grouped[GovernmentInvoice].get(report_date, {})
+        discount_amount = (sales.get("discount_amount") or ZERO) + (government.get("discount_amount") or ZERO)
         profit = grouped_profit[SalesInvoice].get(report_date, ZERO) + grouped_profit[GovernmentInvoice].get(
             report_date,
             ZERO,
-        )
+        ) - discount_amount
         daily.append(
             {
                 "date": report_date.isoformat(),

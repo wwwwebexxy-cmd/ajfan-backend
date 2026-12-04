@@ -157,10 +157,11 @@ class SalesInvoiceApiTests(TestCase):
             "Customer Bank Details",
             "Company Bank Details",
             "Balance Amount",
-            "Service Profit",
         ):
             self.assertIn(section, text)
         self.assertNotIn("Sub fee", text)
+        self.assertIn("Discount", text)
+        self.assertNotIn("Service Profit", text)
         self.assertNotIn(
             (date.today() + timedelta(days=30)).strftime("%d-%m-%Y"),
             text,

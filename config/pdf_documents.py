@@ -439,7 +439,7 @@ def _document(title, number_label, number, date_label, document_date, customer, 
             header=False,
         ),
         Spacer(1, 12),
-        _table(rows, [30 * mm, 45 * mm, 24 * mm, 24 * mm, 25 * mm, 12 * mm, 18 * mm]),
+        _table(rows, [34 * mm, 48 * mm, 25 * mm, 25 * mm, 14 * mm, 32 * mm]),
         Spacer(1, 12),
         _table(
             [
@@ -584,7 +584,6 @@ def build_sales_invoice_pdf(invoice):
             Paragraph("SL No", styles["item_header"]),
             Paragraph("Description", styles["item_header"]),
             Paragraph("Service Fee", styles["item_header"]),
-            Paragraph("Service Profit", styles["item_header"]),
             Paragraph("Qty", styles["item_header"]),
             Paragraph("VAT Amt", styles["item_header"]),
             Paragraph("Total", styles["item_header"]),
@@ -599,7 +598,6 @@ def build_sales_invoice_pdf(invoice):
                 Paragraph(str(index), styles["item_center"]),
                 Paragraph(description, styles["item_body"]),
                 Paragraph(_plain_money(item.sub_fee + item.service_fee), styles["item_right"]),
-                Paragraph(_plain_money(item.service_profit), styles["item_right"]),
                 Paragraph(str(item.quantity), styles["item_center"]),
                 Paragraph("0.00 (0.00%)", styles["item_right"]),
                 Paragraph(_plain_money(item.line_total), styles["item_right"]),
@@ -607,7 +605,7 @@ def build_sales_invoice_pdf(invoice):
         )
     items_table = Table(
         item_rows,
-        colWidths=[50, 120, 82, 82, 40, 70, 60],
+        colWidths=[50, 130, 100, 46, 98, 80],
         repeatRows=1,
         hAlign="LEFT",
     )
@@ -789,7 +787,6 @@ def build_government_invoice_pdf(invoice):
         "Description",
         "Govt. fee",
         "Service fee",
-        "Service profit",
         "Qty",
         "Total",
     ]]
@@ -799,7 +796,6 @@ def build_government_invoice_pdf(invoice):
             item.description,
             _money(item.government_fee),
             _money(item.service_fee),
-            _money(item.service_profit),
             item.quantity,
             _money(item.line_total),
         ])
@@ -822,7 +818,6 @@ def build_quotation_pdf(quotation):
         "Description",
         "Govt. fee",
         "Service fee",
-        "Service profit",
         "Qty",
         "Total",
     ]]
@@ -832,7 +827,6 @@ def build_quotation_pdf(quotation):
             item.description,
             _money(item.government_fee),
             _money(item.service_fee),
-            _money(item.service_profit),
             item.quantity,
             _money(item.line_total),
         ])

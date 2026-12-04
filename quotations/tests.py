@@ -1,7 +1,9 @@
+from io import BytesIO
 from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from pypdf import PdfReader
 from rest_framework.test import APIClient
 
 from customers.models import Customer
@@ -104,6 +106,9 @@ class QuotationApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/pdf")
         self.assertTrue(response.content.startswith(b"%PDF"))
+        text = "\n".join(page.extract_text() or "" for page in PdfReader(BytesIO(response.content)).pages)
+        self.assertIn("Discount", text)
+        self.assertNotIn("Service profit", text)
 
     def test_item_end_dates_create_automatic_reminders(self):
         self.authenticate()
