@@ -27,11 +27,13 @@ class GovernmentInvoiceApiTests(TestCase):
             name="Government Service",
             service_charge="100.00",
             government_fee="25.00",
+            service_profit="30.00",
         )
         cls.service_two = Service.objects.create(
             name="Government Typing",
             service_charge="50.00",
             government_fee="10.00",
+            service_profit="15.00",
         )
 
     def setUp(self):
@@ -89,6 +91,7 @@ class GovernmentInvoiceApiTests(TestCase):
         self.assertEqual(response.data["balance_amount"], "190.00")
         self.assertEqual(response.data["payment_mode"], "bank")
         self.assertEqual(response.data["items"][0]["line_total"], "250.00")
+        self.assertEqual(response.data["items"][0]["service_profit"], "30.00")
         self.assertNotIn("vat", response.data)
 
     def test_admin_can_download_invoice_as_pdf(self):

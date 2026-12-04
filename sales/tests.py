@@ -31,11 +31,13 @@ class SalesInvoiceApiTests(TestCase):
             name="Visa Service",
             service_charge="100.00",
             government_fee="25.00",
+            service_profit="30.00",
         )
         cls.service_two = Service.objects.create(
             name="Typing Service",
             service_charge="50.00",
             government_fee="10.00",
+            service_profit="15.00",
         )
 
     def setUp(self):
@@ -110,6 +112,7 @@ class SalesInvoiceApiTests(TestCase):
         self.assertEqual(response.data["payment_mode"], "bank")
         self.assertEqual(len(response.data["items"]), 2)
         self.assertEqual(response.data["items"][0]["line_total"], "250.00")
+        self.assertEqual(response.data["items"][0]["service_profit"], "30.00")
 
         invoice = SalesInvoice.objects.get()
         self.assertEqual(invoice.invoice_number, "001")
@@ -154,6 +157,7 @@ class SalesInvoiceApiTests(TestCase):
             "Customer Bank Details",
             "Company Bank Details",
             "Balance Amount",
+            "Service Profit",
         ):
             self.assertIn(section, text)
         self.assertNotIn("Sub fee", text)

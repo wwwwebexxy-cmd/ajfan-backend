@@ -27,11 +27,13 @@ class QuotationApiTests(TestCase):
             name="Visa Service",
             service_charge="100.00",
             government_fee="25.00",
+            service_profit="30.00",
         )
         cls.service_two = Service.objects.create(
             name="Typing Service",
             service_charge="50.00",
             government_fee="10.00",
+            service_profit="15.00",
         )
 
     def setUp(self):
@@ -84,6 +86,7 @@ class QuotationApiTests(TestCase):
         self.assertEqual(response.data["subtotal"], "310.00")
         self.assertEqual(response.data["total_amount"], "290.00")
         self.assertEqual(response.data["items"][0]["line_total"], "250.00")
+        self.assertEqual(response.data["items"][0]["service_profit"], "30.00")
         self.assertEqual(response.data["items"][0]["start_date"], date.today().isoformat())
         self.assertNotIn("vat", {key.lower() for key in response.data})
 

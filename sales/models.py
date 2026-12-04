@@ -105,6 +105,7 @@ class SalesInvoiceItem(models.Model):
     description = models.TextField(blank=True)
     sub_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     service_fee = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
+    service_profit = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     quantity = models.PositiveIntegerField(default=1)
     start_date = models.DateField()
     expiry_date = models.DateField(null=True, blank=True)

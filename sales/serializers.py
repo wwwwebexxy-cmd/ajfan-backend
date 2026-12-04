@@ -28,6 +28,7 @@ class StaffSerializer(serializers.ModelSerializer):
 class SalesInvoiceItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source="service.name", read_only=True)
     expiry_date = serializers.DateField(required=False, allow_null=True)
+    service_profit = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = SalesInvoiceItem
@@ -38,6 +39,7 @@ class SalesInvoiceItemSerializer(serializers.ModelSerializer):
             "description",
             "sub_fee",
             "service_fee",
+            "service_profit",
             "quantity",
             "start_date",
             "expiry_date",
@@ -169,6 +171,7 @@ class SalesInvoiceSerializer(serializers.ModelSerializer):
     def _create_items(self, invoice, items_data):
         for item_data in items_data:
             item_data["start_date"] = invoice.invoice_date
+            item_data["service_profit"] = item_data["service"].service_profit
             SalesInvoiceItem.objects.create(invoice=invoice, **item_data)
 
     @transaction.atomic

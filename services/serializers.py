@@ -20,6 +20,7 @@ class ServiceSerializer(serializers.ModelSerializer):
             "service_charge",
             "includes_government_fee",
             "government_fee",
+            "service_profit",
             "total_fee",
             "description",
             "created_at",
@@ -35,4 +36,9 @@ class ServiceSerializer(serializers.ModelSerializer):
     def validate_government_fee(self, value):
         if value < 0:
             raise serializers.ValidationError("Government fee cannot be negative.")
+        return value
+
+    def validate_service_profit(self, value):
+        if value < 0:
+            raise serializers.ValidationError("Service profit cannot be negative.")
         return value

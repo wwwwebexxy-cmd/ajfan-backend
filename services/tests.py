@@ -53,6 +53,7 @@ class ServiceApiTests(TestCase):
                 "service_charge": "150.00",
                 "includes_government_fee": "true",
                 "government_fee": "20.00",
+                "service_profit": "35.00",
                 "description": "Application support service.",
             },
             format="multipart",
@@ -63,6 +64,7 @@ class ServiceApiTests(TestCase):
         self.assertEqual(service.name, "Visa Assistance")
         self.assertTrue(service.image.name.startswith("services/"))
         self.assertTrue(service.includes_government_fee)
+        self.assertEqual(response.data["service_profit"], "35.00")
         self.assertEqual(response.data["total_fee"], "170.00")
 
     def test_authenticated_admin_can_edit_service(self):

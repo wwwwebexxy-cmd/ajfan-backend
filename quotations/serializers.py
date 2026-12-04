@@ -10,6 +10,7 @@ from .models import Quotation, QuotationItem, QuotationNumberSequence
 class QuotationItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source="service.name", read_only=True)
     end_date = serializers.DateField(required=False, allow_null=True)
+    service_profit = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = QuotationItem
@@ -20,6 +21,7 @@ class QuotationItemSerializer(serializers.ModelSerializer):
             "description",
             "government_fee",
             "service_fee",
+            "service_profit",
             "quantity",
             "start_date",
             "end_date",
@@ -108,6 +110,7 @@ class QuotationSerializer(serializers.ModelSerializer):
     def _create_items(self, quotation, items_data):
         for item_data in items_data:
             item_data["start_date"] = quotation.quotation_date
+            item_data["service_profit"] = item_data["service"].service_profit
             QuotationItem.objects.create(quotation=quotation, **item_data)
 
     @transaction.atomic

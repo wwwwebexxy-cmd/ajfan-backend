@@ -27,6 +27,7 @@ class ReportsApiTests(TestCase):
             name="Reports Service",
             service_charge="100.00",
             government_fee="25.00",
+            service_profit="25.00",
         )
 
     def setUp(self):
@@ -49,6 +50,7 @@ class ReportsApiTests(TestCase):
             invoice=invoice,
             service=self.service,
             service_fee=Decimal(total),
+            service_profit=self.service.service_profit,
             quantity=1,
             start_date=invoice_date,
             expiry_date=invoice_date + timedelta(days=30),
@@ -72,6 +74,7 @@ class ReportsApiTests(TestCase):
             invoice=invoice,
             service=self.service,
             service_fee=Decimal(total),
+            service_profit=self.service.service_profit,
             quantity=1,
             start_date=invoice_date,
             end_date=invoice_date + timedelta(days=30),
@@ -93,6 +96,7 @@ class ReportsApiTests(TestCase):
         self.assertEqual(response.data["opening_balance"], "150.00")
         self.assertEqual(response.data["invoice_amount"], "100.00")
         self.assertEqual(response.data["received_amount"], "40.00")
+        self.assertEqual(response.data["profit_amount"], "25.00")
         self.assertEqual(response.data["closing_balance"], "210.00")
         self.assertEqual(len(response.data["entries"]), 1)
 
@@ -127,5 +131,20 @@ class ReportsApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(response.data["daily"]), 7)
         self.assertEqual(response.data["today"]["invoice_amount"], "200.00")
+        self.assertEqual(response.data["today"]["profit_amount"], "25.00")
         self.assertEqual(response.data["pending_payment_count"], 1)
         self.assertEqual(response.data["pending_payment_amount"], "150.00")
+        self.assertEqual(response.data["monthly_profit_amount"], "25.00")
+
+    def test_monthly_profit_report_returns_calendar_month_totals(self):
+        self.authenticate()
+        today = date.today()
+        self.create_sales_invoice(today, "200.00", "50.00", 1)
+
+        response = self.client.get(f"/api/reports/monthly/?month={today.strftime('%Y-%m')}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["profit_amount"], "25.00")
+        self.assertEqual(response.data["invoice_count"], 1)
+        today_row = next(row for row in response.data["daily"] if row["date"] == today.isoformat())
+        self.assertEqual(today_row["profit_amount"], "25.00")

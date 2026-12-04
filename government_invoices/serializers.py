@@ -32,6 +32,7 @@ class GovernmentStaffSerializer(serializers.ModelSerializer):
 class GovernmentInvoiceItemSerializer(serializers.ModelSerializer):
     service_name = serializers.CharField(source="service.name", read_only=True)
     end_date = serializers.DateField(required=False, allow_null=True)
+    service_profit = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
 
     class Meta:
         model = GovernmentInvoiceItem
@@ -42,6 +43,7 @@ class GovernmentInvoiceItemSerializer(serializers.ModelSerializer):
             "description",
             "government_fee",
             "service_fee",
+            "service_profit",
             "quantity",
             "start_date",
             "end_date",
@@ -159,6 +161,7 @@ class GovernmentInvoiceSerializer(serializers.ModelSerializer):
     def _create_items(self, invoice, items_data):
         for item_data in items_data:
             item_data["start_date"] = invoice.invoice_date
+            item_data["service_profit"] = item_data["service"].service_profit
             GovernmentInvoiceItem.objects.create(invoice=invoice, **item_data)
 
     @transaction.atomic

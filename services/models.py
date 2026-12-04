@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.utils import timezone
 
@@ -8,6 +10,7 @@ class Service(models.Model):
     service_charge = models.DecimalField(max_digits=10, decimal_places=2)
     includes_government_fee = models.BooleanField(default=False)
     government_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    service_profit = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0.00"))
     description = models.TextField(blank=True)
     is_deleted = models.BooleanField(default=False)
     deleted_at = models.DateTimeField(null=True, blank=True)

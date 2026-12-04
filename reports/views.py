@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .services import get_daily_report, get_pending_payment_report, get_report_overview
+from .services import get_daily_report, get_monthly_profit_report, get_pending_payment_report, get_report_overview
 
 
 class ReportsAdminMixin:
@@ -21,6 +21,19 @@ def parse_date(value, field_name):
         return date.fromisoformat(value)
     except ValueError:
         raise ValueError(f"{field_name} must use YYYY-MM-DD format.")
+
+
+def parse_month(value):
+    if not value:
+        today = timezone.localdate()
+        return today.replace(day=1)
+    try:
+        month = date.fromisoformat(f"{value}-01")
+    except ValueError:
+        raise ValueError("month must use YYYY-MM format.")
+    if month.strftime("%Y-%m") != value:
+        raise ValueError("month must use YYYY-MM format.")
+    return month
 
 
 class DailyReportView(ReportsAdminMixin, APIView):
@@ -48,3 +61,12 @@ class ReportOverviewView(ReportsAdminMixin, APIView):
         except ValueError:
             return Response({"days": ["days must be an integer."]}, status=400)
         return Response(get_report_overview(timezone.localdate(), days))
+
+
+class MonthlyProfitReportView(ReportsAdminMixin, APIView):
+    def get(self, request):
+        try:
+            month = parse_month(request.query_params.get("month"))
+        except ValueError as error:
+            return Response({"month": [str(error)]}, status=400)
+        return Response(get_monthly_profit_report(month))
